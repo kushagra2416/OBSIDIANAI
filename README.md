@@ -105,30 +105,10 @@ Then open `http://localhost:8000` in your browser.
    - Search chats using the search button
    - Delete or archive chats using the three-dot menu (⋯) in the chat header
 
-## API Endpoints
-
-### Authentication
-- `POST /api/register` - Register new user
-- `POST /api/login` - Login user
-- `POST /api/logout` - Logout user
-- `GET /api/check-auth` - Check authentication status
-
-
-### Chats
-- `GET /api/chats` - Get all chats (supports `?search=query` and `?archived=true`)
-- `POST /api/chats` - Create new chat
-- `GET /api/chats/<id>` - Get specific chat with messages
-- `DELETE /api/chats/<id>` - Delete chat
-- `POST /api/chats/<id>/archive` - Archive/unarchive chat
-
-### Messages
-- `POST /api/chats/<id>/messages` - Send message (supports text and images)
-
 ## Technologies Used
 
 - **Backend**: Python, Flask, SQLAlchemy, SQLite, python-dotenv
 - **Frontend**: HTML, CSS, JavaScript, Marked.js (for Markdown rendering)
-- **API**: Google Gemini 2.5 Flash
 - **Database**: SQLite
 
 ## Notes
@@ -141,7 +121,6 @@ Then open `http://localhost:8000` in your browser.
 ## Troubleshooting
 
 1. **CORS Errors**: Make sure the backend is running and the frontend is accessing it from the correct URL
-2. **API Key Issues**: Verify your Gemini API key is set correctly in the `.env` file and has sufficient quota
-3. **Database Errors**: Delete `chatbot.db` and restart the server to reset the database
-4. **Missing .env file**: Make sure you've created the `.env` file in the `backend` directory with your `GEMINI_API_KEY`
+2. **Database Errors**: Delete `chatbot.db` and restart the server to reset the database
+3. **Missing .env file**: Make sure you've created the `.env` file in the `backend` directory.
 
