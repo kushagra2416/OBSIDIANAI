@@ -1,13 +1,11 @@
 import os
 import json
-import smtplib
 import secrets
 import requests
 import uuid
 import re
 import base64
 from datetime import datetime, timedelta
-from email.message import EmailMessage
 from typing import List, Optional
 from pathlib import Path
 
@@ -28,15 +26,9 @@ load_dotenv()
 # -------------------------------------------------------------------
 # Config
 # -------------------------------------------------------------------
-SECRET_KEY = os.getenv("SECRET_KEY", "change-me")
+SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///chatbot.db")
 UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "uploads")
-EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
-EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
-EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'true').lower() == 'true'
-EMAIL_USERNAME = os.getenv('EMAIL_USERNAME')
-EMAIL_PASSWORD = os.getenv('EMAIL_PASSWORD')
-EMAIL_FROM = os.getenv('EMAIL_FROM','verifyirc2025@gmail.com')
 VERIFICATION_CODE_EXPIRY_MINUTES = int(os.getenv('VERIFICATION_CODE_EXPIRY_MINUTES', '10'))
 VERIFICATION_MAX_ATTEMPTS = int(os.getenv('VERIFICATION_MAX_ATTEMPTS', '5'))
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
@@ -176,37 +168,13 @@ def generate_numeric_code(length=6):
     return ''.join(secrets.choice('0123456789') for _ in range(length))
 
 def send_verification_email(recipient_email, code):
-    subject = "Your Verification Code"
-    body = f"Your verification code is: {code}\n\nThis code expires in {VERIFICATION_CODE_EXPIRY_MINUTES} minutes."
-
-    if not EMAIL_HOST or not EMAIL_USERNAME or not EMAIL_PASSWORD or not EMAIL_FROM:
-        error_msg = "Email settings not configured."
-        print(f"[Email] {error_msg}")
-        print(f"[Email] Verification code for {recipient_email}: {code}")
-        return False, error_msg
-
-    message = EmailMessage()
-    message['Subject'] = subject
-    message['From'] = EMAIL_FROM
-    message['To'] = recipient_email
-    message.set_content(body)
-
-    try:
-        if EMAIL_USE_TLS:
-            with smtplib.SMTP(EMAIL_HOST, EMAIL_PORT, timeout=10) as smtp:
-                smtp.starttls()
-                smtp.login(EMAIL_USERNAME, EMAIL_PASSWORD)
-                smtp.send_message(message)
-        else:
-            with smtplib.SMTP_SSL(EMAIL_HOST, EMAIL_PORT, timeout=10) as smtp:
-                smtp.login(EMAIL_USERNAME, EMAIL_PASSWORD)
-                smtp.send_message(message)
-        print(f"[Email] Sent to {recipient_email}")
-        return True, None
-    except Exception as error:
-        print(f"[Email] Send failed: {error}")
-        print(f"[Email] Verification code for {recipient_email}: {code}")
-        return False, str(error)
+    """
+    Log verification code to console for development.
+    In production, integrate with your preferred email service.
+    """
+    print(f"[Email] Verification code for {recipient_email}: {code}")
+    print(f"[Email] This code expires in {VERIFICATION_CODE_EXPIRY_MINUTES} minutes.")
+    return True, None
 
 def call_gemini_api(api_key, messages, user_memory=None):
     model = 'gemini-2.5-flash'
